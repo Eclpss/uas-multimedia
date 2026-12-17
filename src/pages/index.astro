@@ -1,0 +1,593 @@
+---
+import { scenes } from "../data/storyboard.js";
+import waves from "../data/waves.json";
+
+const YT_ID = "bT2rC_tCk0E";
+
+// RMS values from the Audacity analysis (Masdani & Fathur)
+const rms = [
+  { name: "Pen drop · single hit", db: -43.77, img: "spec-pendrop2", audio: "pendrop-single", w: 900, h: 130,
+    note: "One sharp transient: a vertical burst reaching the high frequencies, then gone within milliseconds. Fast attack, no sustain." },
+  { name: "Pen drop · bouncing", db: -32.79, img: "spec-pendrop1", audio: "pendrop-bounce", w: 732, h: 332,
+    note: "Several bright vertical lines in a row: the pen bounced and rattled. Denser energy, about 11 dB louder than the single hit." },
+  { name: "Clap · soft", db: -30.75, img: "spec-clap1", audio: "clap-soft", w: 900, h: 236,
+    note: "A tight row of thin broadband impulses, which is a quick clapping rhythm. Thinner colour means lower power." },
+  { name: "Clap · hard", db: -26.81, img: "spec-clap2", audio: "clap-hard", w: 900, h: 228,
+    note: "Three thick bursts in the low-mid range with a smear to the right afterwards: room reverb from harder hits." },
+  { name: "Voice · Masdani", db: -17.74, img: "spec-masdani", audio: "masdani", w: 563, h: 300,
+    note: "Clear formant bands, with syllables stretched over time. A more relaxed, softer delivery of “MUL-TI-ME-DI-A”." },
+  { name: "Voice · Fathur", db: -12.99, img: "spec-fathur", audio: "fathur", w: 631, h: 374,
+    note: "Thick, bright formants and harmonics, with lots of white/yellow energy. Strong vocal projection." },
+];
+const pct = (db) => Math.max(4, Math.round(((db + 50) / 50) * 100));
+
+const voices = [
+  { id: "masdani", who: "Masdani", db: -17.74, tag: "relaxed mode" },
+  { id: "fathur", who: "Fathur", db: -12.99, tag: "🏆 louder by 4.76 dB" },
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Perbanas in Frames & Frequencies · UAS Multimedia</title>
+  <meta name="description" content="UAS Multimedia: storyboard, animated film, audio analysis and video effects about Perbanas Institute, by Masdani Ilman Putra Karmawan." />
+  <meta name="theme-color" content="#030712" />
+  <meta property="og:title" content="Perbanas in Frames & Frequencies" />
+  <meta property="og:description" content="Storyboard, film, audio lab and video FX: a UAS Multimedia showcase." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23030712'/%3E%3Cpath d='M7 20v-8M12 24V8M17 20v-8M22 26V6M27 18v-4' stroke='%2334d399' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+<div class="cursor-glow" aria-hidden="true"></div>
+  <nav class="dock" aria-label="Sections">
+    <a href="#storyboard">Storyboard</a>
+    <a href="#film">Film</a>
+    <a href="#audio">Audio</a>
+    <a href="#fx">FX</a>
+    <a href="#stopmotion">Stop</a>
+    <a href="#ai">AI</a>
+  </nav>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero" id="top">
+  <video class="hero-vid" muted loop playsinline preload="none" poster="/media/hero-poster.webp" aria-hidden="true">
+  <source data-src="/media/hero.av1.mp4" type='video/mp4; codecs="av01.0.05M.08"' />
+  <source data-src="/media/hero.mp4" type="video/mp4" />
+</video>
+<div class="hero-shade" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="kicker in" style="--d:0">UAS Multimedia · Perbanas Institute</p>
+      <h1 class="in" style="--d:1">Perbanas,<br />in <span class="hl">Frames</span> &amp; <span class="hl">Frequencies</span><span class="caret" aria-hidden="true">_</span></h1>
+      <p class="lead in" style="--d:2">
+        Everything we made this semester, all in one place: a 66-panel storyboard, the animated
+        campus film, an audio lab with real RMS readings and spectrograms, a face-warp effect, a stop-motion short and an AI-ethics infographic.
+      </p>
+      <div class="eq in" style="--d:3" aria-hidden="true">
+        {Array.from({ length: 28 }, (_, i) => <i style={`--i:${i}`}></i>)}
+      </div>
+      <ul class="stats in" style="--d:4">
+        <li><b>11</b>scenes</li>
+        <li><b>66</b>panels</li>
+        <li><b>6</b>sound samples</li>
+        <li><b>1</b>face warp</li>
+        <li><b>1</b>stop motion</li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ 01 STORYBOARD ============ -->
+    <section id="storyboard" class="wrap">
+      <div class="head reveal">
+        <p class="kicker">01 · Pre-production</p>
+        <h2>The Storyboard</h2>
+        <p class="sub">11 facilities × 6 panels, stick-figure style. <span class="pink">Pink</span> = main character, <span class="green">green</span> = friend.</p>
+      </div>
+      <div class="strip-hint mono">Swipe ➔</div>
+      <ol class="strip" tabindex="0" aria-label="Storyboard scenes">
+        {scenes.map((s, i) => (
+          <li class="scene">
+            <div class="scene-top">
+              <span class="num mono">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <h3>{s.t}</h3>
+                <p class="mono small">Adegan {s.a}</p>
+              </div>
+            </div>
+            <blockquote>“{s.q}”</blockquote>
+            <div class="panels">
+              {s.p.map(([e, c], j) => (
+                <figure class="panel" style={`--j:${j}`}>
+                  <span class="emo" aria-hidden="true">{e}</span>
+                  <figcaption><b class="mono">{i + 1}.{j + 1}</b> {c}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- ============ 02 FILM ============ -->
+    <section id="film" class="wrap narrow">
+      <div class="head reveal center">
+        <p class="kicker">02 · Production</p>
+        <h2>The Film</h2>
+        <p class="sub">The storyboard, animated. Click to load the player: YouTube's 500 KB+ of scripts only download once you actually want to watch.</p>
+      </div>
+      <div class="yt reveal" data-id={YT_ID}>
+        <img src={`https://i.ytimg.com/vi/${YT_ID}/hqdefault.jpg`} alt="Film thumbnail" width="480" height="360" loading="lazy" decoding="async" />
+        <button class="play" aria-label="Play the film">
+          <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#10b981"/><path d="M45 24 27 14v20" fill="#030712"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ 03 AUDIO LAB ============ -->
+    <section id="audio" class="wrap">
+      <div class="head reveal">
+        <p class="kicker">03 · Sound</p>
+        <h2>The Audio Lab</h2>
+        <p class="sub">Recorded, measured in Audacity (RMS), and read through spectrograms.</p>
+      </div>
+
+      <h3 class="mini reveal">Voice battle: say “MULTIMEDIA”</h3>
+      <div class="voices">
+        {voices.map((v) => (
+          <div class="voice reveal" data-voice={v.id}>
+            <audio preload="none">
+              <source src={`/media/${v.id}.opus`} type="audio/ogg; codecs=opus" />
+              <source src={`/media/${v.id}.mp3`} type="audio/mpeg" />
+            </audio>
+            <button class="vbtn" aria-label={`Play ${v.who}'s voice`}>
+              <svg class="i-play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>
+              <svg class="i-pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>
+            </button>
+            <div class="vmeta">
+              <div class="vrow"><b>{v.who}</b><span class="tag mono">{v.tag}</span></div>
+              <div class="wave" aria-hidden="true">
+                <div class="bars">{waves[v.id].map((h) => <i style={`--h:${Math.max(0.06, h)}`}></i>)}</div>
+                <div class="bars fill">{waves[v.id].map((h) => <i style={`--h:${Math.max(0.06, h)}`}></i>)}</div>
+              </div>
+              <p class="mono small">RMS {v.db} dB</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="credit mono reveal">feat. my friend Fathur, who thinks the mic lives in another building 🎤 (rematch pending)</p>
+
+      <h3 class="mini reveal">Loudness, side by side (RMS, −50 dB → 0 dB)</h3>
+      <ul class="meters reveal">
+        {rms.map((r) => (
+          <li>
+            <span class="mname">{r.name}</span>
+            <span class="track"><span class="bar" style={`--w:${pct(r.db)}%`}></span></span>
+            <span class="mono mval">{r.db.toFixed(2)}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="mini reveal">Spectrograms</h3>
+      <div class="specs">
+        {rms.map((r) => (
+          <figure class="spec reveal">
+            <img src={`/media/${r.img}.webp`} alt={`Spectrogram: ${r.name}`} width={r.w} height={r.h} loading="lazy" decoding="async" />
+            <figcaption>
+              <b>{r.name}</b> <span class="mono small">{r.db} dB</span>
+              <p>{r.note}</p>
+              {r.audio && (
+                <div class="voice mini-player" data-voice={r.audio}>
+                  <audio preload="none">
+                    <source src={`/media/${r.audio}.opus`} type="audio/ogg; codecs=opus" />
+                    <source src={`/media/${r.audio}.mp3`} type="audio/mpeg" />
+                  </audio>
+                  <button class="vbtn" aria-label={`Play ${r.name}`}>
+                    <svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>
+                    <svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>
+                  </button>
+                  <div class="wave" aria-hidden="true">
+                    <div class="bars">{waves[r.audio].map((h) => <i style={`--h:${Math.max(0.06, h)}`}></i>)}</div>
+                    <div class="bars fill">{waves[r.audio].map((h) => <i style={`--h:${Math.max(0.06, h)}`}></i>)}</div>
+                  </div>
+                </div>
+              )}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <!-- ============ 04 VIDEO FX ============ -->
+    <section id="fx" class="wrap">
+      <div class="fx">
+        <div class="phone reveal">
+          <video muted loop playsinline preload="none" poster="/media/facewarp-poster.webp" width="480" height="856" aria-label="Face warp effect demo">
+            <source src="/media/facewarp.av1.mp4" type='video/mp4; codecs="av01.0.05M.08"' />
+            <source src="/media/facewarp.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="reveal">
+          <p class="kicker">04 · Post-production</p>
+          <h2>Face Warp</h2>
+          <p class="sub">A short face-distortion effect clip. It plays only while it's on screen and pauses when you scroll away. No wasted bandwidth or CPU.</p>
+          <ul class="chips mono">
+            <li>Vertical 9:16</li><li>AV1 + H.264 fallback</li><li>566 KB → 124 KB</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 STOP MOTION ============ -->
+    <section id="stopmotion" class="wrap narrow">
+      <div class="head reveal center">
+        <p class="kicker">05 · Stop Motion</p>
+        <h2>Tiny Adventure</h2>
+        <p class="sub">A stop-motion short shot frame by frame on the bedroom floor. Press play, sound on.</p>
+      </div>
+      <div class="sm reveal">
+        <video controls playsinline preload="none" poster="/media/stopmotion-poster.webp" width="960" height="540">
+          <source src="/media/stopmotion.av1.mp4" type='video/mp4; codecs="av01.0.05M.08, opus"' />
+          <source src="/media/stopmotion.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </section>
+
+  <!-- ============ 06 INFOGRAPHIC ============ -->
+<section id="ai" class="wrap">
+  <div class="fx">
+    <a class="poster reveal" href="/media/ai-bijak.webp" target="_blank" rel="noopener">
+      <img src="/media/ai-bijak-600.webp"
+           srcset="/media/ai-bijak-600.webp 600w, /media/ai-bijak.webp 899w"
+           sizes="(max-width: 720px) 90vw, 22rem"
+           width="899" height="1600" loading="lazy" decoding="async"
+           alt="Infographic: Edukasi Penggunaan AI Secara Bijak, four tips" />
+    </a>
+    <div class="reveal">
+      <p class="kicker">06 · Infographic</p>
+      <h2>Edukasi Penggunaan AI Secara Bijak</h2>
+      <ol class="tips">
+        <li><b>Verifikasi Informasi</b><span>Cek kembali jawaban AI ke sumber terpercaya sebelum dibagikan.</span></li>
+        <li><b>AI Sebagai Asisten, Bukan Utama</b><span>Pakai AI untuk ide, tapi pemikiran kritis tetap dari diri sendiri.</span></li>
+        <li><b>Jaga Kerahasiaan Data</b><span>Jangan masukkan data pribadi, kata sandi, atau data rahasia.</span></li>
+        <li><b>Junjung Tinggi Etika & Kejujuran</b><span>Hindari plagiarisme dan cantumkan atribusi penggunaan AI.</span></li>
+      </ol>
+      <p class="small mono">Klik gambar untuk ukuran penuh ↗</p>
+    </div>
+  </div>
+</section>
+
+    <!-- ============ 07 UNDER THE HOOD ============ -->
+    <section class="wrap narrow">
+      <div class="head reveal center">
+        <p class="kicker">07 · Optimisation</p>
+        <h2>Under the Hood</h2>
+      </div>
+      <div class="hood reveal">
+        <div><b>0</b><span>framework JS shipped (Astro static HTML)</span></div>
+        <div><b>0</b><span>web fonts: system font stack</span></div>
+        <div><b>1</b><span>request to render: CSS is inlined</span></div>
+        <div><b>AV1</b><span>/ Opus / WebP media, lazy-loaded</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap center">
+    <h2 class="small-h">Thanks for watching ✦</h2>
+    <p class="mono small">Masdani Ilman Putra Karmawan · 2314000003 &nbsp;|&nbsp; Fathur Rahman · 2314000027</p>
+    <p class="mono small dim">© 2026 · change my mind · <a href="https://www.masdanieclipse.my.id/">masdanieclipse.my.id</a></p>
+  </footer>
+
+  <script>
+    // --- Hero glow follows the cursor (one rAF, CSS vars only) ---
+    const hero = document.querySelector(".hero");
+    let raf = 0;
+    hero?.addEventListener("pointermove", (e) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = hero.getBoundingClientRect();
+        hero.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        hero.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+    });
+
+    // --- YouTube facade: iframe only on click ---
+    const yt = document.querySelector(".yt");
+    yt?.addEventListener("pointerenter", () => {
+      if (document.querySelector("link[data-yt]")) return;
+      const l = document.createElement("link");
+      l.rel = "preconnect"; l.href = "https://www.youtube-nocookie.com"; l.dataset.yt = "";
+      document.head.append(l);
+    }, { once: true });
+    yt?.addEventListener("click", () => {
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${yt.dataset.id}?autoplay=1&rel=0`;
+      f.title = "UAS Multimedia film";
+      f.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
+      f.allowFullscreen = true;
+      yt.replaceChildren(f);
+    }, { once: true });
+
+    // --- Voice players: waveform fills as audio plays ---
+    const players = [...document.querySelectorAll(".voice")];
+    players.forEach((el) => {
+      const a = el.querySelector("audio");
+      const tick = () => {
+        el.style.setProperty("--p", `${(a.currentTime / (a.duration || 1)) * 100}%`);
+        if (!a.paused) requestAnimationFrame(tick);
+      };
+      el.querySelector(".vbtn").addEventListener("click", () => {
+        if (a.paused) {
+          players.forEach((o) => o !== el && o.querySelector("audio").pause());
+          a.currentTime = a.ended ? 0 : a.currentTime;
+          a.play();
+        } else a.pause();
+      });
+      a.addEventListener("play", () => { el.classList.add("playing"); tick(); });
+      a.addEventListener("pause", () => el.classList.remove("playing"));
+      a.addEventListener("ended", () => { el.classList.remove("playing"); el.style.setProperty("--p", "100%"); });
+    });
+
+    // --- Video plays only while visible ---
+    const v = document.querySelector(".phone video");
+    if (v) new IntersectionObserver(([en]) => {
+      en.isIntersecting ? v.play().catch(() => {}) : v.pause();
+    }, { threshold: 0.4 }).observe(v);
+
+    // --- Hide the dock when the footer is visible (fixes the overlap) ---
+const dock = document.querySelector(".dock");
+const foot = document.querySelector("footer");
+if (dock && foot) new IntersectionObserver(([en]) => {
+  dock.classList.toggle("hide", en.isIntersecting);
+}).observe(foot);
+
+// --- Cursor glow across the whole page (mouse only, not touch) ---
+const glow = document.querySelector(".cursor-glow");
+if (glow && matchMedia("(pointer: fine)").matches) {
+  let gx = 0, gy = 0, gr = 0;
+  addEventListener("pointermove", (e) => {
+    gx = e.clientX; gy = e.clientY;
+    glow.classList.add("on");
+    cancelAnimationFrame(gr);
+    gr = requestAnimationFrame(() => {
+      glow.style.transform = `translate(${gx}px, ${gy}px)`;
+    });
+  });
+  document.addEventListener("pointerleave", () => glow.classList.remove("on"));
+}
+
+// --- Click ripple anywhere ---
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  addEventListener("pointerdown", (e) => {
+    const r = document.createElement("span");
+    r.className = "ripple";
+    r.style.left = e.clientX + "px";
+    r.style.top = e.clientY + "px";
+    document.body.append(r);
+    r.addEventListener("animationend", () => r.remove());
+  });
+}
+
+// --- Hero video: load only after the page is done (keeps the score at 100) ---
+const hv = document.querySelector(".hero-vid");
+const lite = matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData;
+if (hv && !lite) addEventListener("load", () => {
+  hv.querySelectorAll("source").forEach((s) => (s.src = s.dataset.src));
+  hv.load();
+  hv.play().catch(() => {});
+  hv.addEventListener("playing", () => hv.classList.add("on"), { once: true });
+});
+  </script>
+</body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #030712; --bg2: #0b1120; --card: #111827cc; --line: #1f2937;
+    --em: #34d399; --em2: #10b981; --em-dim: #064e3b; --txt: #e5e7eb; --mut: #9ca3af;
+    --pink: #f472b6;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--txt); font: 16px/1.6 var(--sans); overflow-x: hidden; }
+  a { color: var(--em); }
+  img, video { display: block; max-width: 100%; height: auto; }
+  .mono { font-family: var(--mono); }
+  .small { font-size: .8rem; color: var(--mut); }
+  .dim { opacity: .6; margin-top: .4rem; }
+  .pink { color: var(--pink); } .green { color: var(--em); }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 7rem 1.5rem 0; }
+  .narrow { max-width: 56rem; }
+  .center { text-align: center; }
+  .kicker { font: 700 .75rem/1 var(--mono); letter-spacing: .25em; text-transform: uppercase; color: var(--em2); margin-bottom: .75rem; }
+  h2 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.1; }
+  .sub { color: var(--mut); margin-top: .75rem; max-width: 40rem; }
+  .center .sub { margin-inline: auto; }
+  .head { border-bottom: 1px solid #1f293780; padding-bottom: 1.5rem; margin-bottom: 2rem; }
+  .mini { font-size: 1.1rem; color: var(--em); margin: 3rem 0 1rem; font-family: var(--mono); font-weight: 600; }
+
+  /* ---------- dock ---------- */
+  .dock {
+    position: fixed; z-index: 50; bottom: 1.25rem; left: 50%; translate: -50% 0;
+    display: flex; gap: .25rem; padding: .4rem; border-radius: 999px;
+    background: #030712cc; border: 1px solid #10b9814d; backdrop-filter: blur(12px);
+    box-shadow: 0 0 40px #0008; animation: dock .8s 1s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  .dock a { color: var(--mut); text-decoration: none; font: 600 .72rem var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: .55rem .9rem; border-radius: 999px; transition: .25s; }
+  .dock a:hover, .dock a:focus-visible { color: #000; background: var(--em); box-shadow: 0 0 14px #10b98180; }
+  @keyframes dock { from { translate: -50% 150%; opacity: 0; } }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; min-height: 92svh; display: grid; place-items: center; padding: 6rem 1.5rem 4rem; overflow: hidden; --mx: 70%; --my: 30%; }
+  .glow { position: absolute; inset: 0; background: radial-gradient(600px circle at var(--mx) var(--my), #10b98126, transparent 60%); transition: background .2s; }
+  .grid-bg { position: absolute; inset: 0; background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%); animation: pan 20s linear infinite; }
+  @keyframes pan { to { background-position: 48px 48px; } }
+  .hero-inner { position: relative; max-width: 60rem; width: 100%; }
+  h1 { font-size: clamp(2.6rem, 8vw, 5.5rem); line-height: 1.02; font-weight: 800; letter-spacing: -.02em; }
+  .hl { color: var(--em); text-shadow: 0 0 30px #10b98166; }
+  .caret { color: var(--em); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .lead { margin-top: 1.5rem; color: #d1d5db; font-size: 1.1rem; max-width: 42rem; background: #03071280; border: 1px solid #1f293780; padding: 1rem 1.25rem; border-radius: .75rem; backdrop-filter: blur(4px); }
+  .in { animation: up .8s calc(var(--d) * .12s) cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes up { from { opacity: 0; translate: 0 30px; filter: blur(6px); } }
+  .eq { display: flex; align-items: flex-end; gap: 4px; height: 48px; margin-top: 2rem; }
+  .eq i { width: 6px; height: 100%; background: linear-gradient(var(--em), var(--em-dim)); border-radius: 3px; transform-origin: bottom; animation: eq 1.1s calc(var(--i) * -0.13s) ease-in-out infinite alternate; }
+  @keyframes eq { 0% { transform: scaleY(.12); } 50% { transform: scaleY(.85); } 100% { transform: scaleY(.3); } }
+  .stats { list-style: none; display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .stats li { font: .75rem var(--mono); text-transform: uppercase; letter-spacing: .15em; color: var(--mut); padding: .6rem 1rem; border: 1px solid #064e3b80; border-radius: .5rem; background: #11182799; }
+  .stats b { color: var(--em); font-size: 1.1rem; margin-right: .5rem; }
+
+  /* ---------- storyboard ---------- */
+  .strip-hint { color: var(--em2); font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; text-align: right; animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 50% { translate: 6px 0; opacity: .6; } }
+  .strip { list-style: none; display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 1rem .25rem 2rem; scrollbar-width: thin; scrollbar-color: var(--em-dim) transparent; }
+  .scene { flex: 0 0 min(88vw, 30rem); scroll-snap-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 1.25rem; transition: border-color .3s, translate .3s; }
+  .scene:hover { border-color: #10b98180; translate: 0 -4px; }
+  .scene-top { display: flex; gap: .9rem; align-items: center; }
+  .num { font-size: 1.6rem; font-weight: 700; color: var(--em); text-shadow: 0 0 14px #10b98166; }
+  .scene h3 { font-size: 1.15rem; }
+  blockquote { margin: .9rem 0 1rem; color: #d1d5db; font-style: italic; border-left: 2px solid var(--pink); padding-left: .75rem; font-size: .92rem; }
+  .panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .panel { aspect-ratio: 4/3; background: #f9fafb; color: #111827; border-radius: .5rem; padding: .4rem; display: grid; grid-template-rows: 1fr auto; text-align: center; border: 2px solid #e5e7eb; }
+  .emo { display: grid; place-items: center; font-size: clamp(1.6rem, 5vw, 2.2rem); transition: scale .3s; }
+  .scene:hover .emo { animation: pop .5s calc(var(--j) * .07s) both; }
+  @keyframes pop { 40% { scale: 1.25; rotate: -6deg; } }
+  .panel figcaption { font-size: .62rem; line-height: 1.25; }
+  .panel figcaption b { color: var(--em2); }
+
+  /* ---------- film ---------- */
+  .yt { position: relative; aspect-ratio: 16/9; border-radius: 1rem; overflow: hidden; border: 1px solid #064e3b80; box-shadow: 0 0 40px #05966926; cursor: pointer; background: #000; }
+  .yt img { width: 100%; height: 100%; object-fit: cover; opacity: .75; transition: opacity .4s, scale .6s; }
+  .yt:hover img { opacity: 1; scale: 1.03; }
+  .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .play { position: absolute; inset: 0; margin: auto; width: 84px; height: 60px; background: none; border: 0; cursor: pointer; filter: drop-shadow(0 0 18px #10b981aa); transition: scale .25s; }
+  .yt:hover .play { scale: 1.12; }
+  .play svg { width: 100%; height: 100%; }
+
+  /* ---------- audio ---------- */
+  .voices { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
+  .voice { --p: 0%; display: flex; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem 1.25rem; transition: border-color .3s, box-shadow .3s; }
+  .voice.playing { border-color: var(--em2); box-shadow: 0 0 30px #10b98133; }
+  .vbtn { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--em2); background: #064e3b66; color: var(--em); cursor: pointer; display: grid; place-items: center; transition: .25s; }
+  .vbtn:hover { background: var(--em); color: #000; box-shadow: 0 0 18px #10b98199; }
+  .i-pause, .playing .i-play { display: none; } .playing .i-pause { display: block; }
+  .vmeta { flex: 1; min-width: 0; }
+  .vrow { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .tag { font-size: .65rem; color: var(--em); border: 1px solid #064e3b; padding: .15rem .5rem; border-radius: 999px; white-space: nowrap; }
+  .wave { position: relative; height: 44px; margin: .5rem 0 .25rem; }
+  .bars { position: absolute; inset: 0; display: flex; align-items: center; gap: 2px; }
+  .bars i { flex: 1; height: calc(var(--h) * 100%); background: #374151; border-radius: 2px; }
+  .bars.fill { clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+  .bars.fill i { background: var(--em); box-shadow: 0 0 6px #10b98199; }
+  .credit { font-size: .72rem; color: #6b7280; margin-top: .75rem; text-align: right; }
+
+  .meters { list-style: none; display: grid; gap: .7rem; background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 1.25rem; }
+  .meters li { display: grid; grid-template-columns: minmax(8rem, 13rem) 1fr 4rem; gap: .75rem; align-items: center; font-size: .9rem; }
+  .track { height: 12px; background: #1f2937; border-radius: 99px; overflow: hidden; }
+  .bar { display: block; height: 100%; width: var(--w); border-radius: inherit; background: linear-gradient(90deg, var(--em-dim), var(--em)); box-shadow: 0 0 12px #10b98166; }
+  .mval { text-align: right; color: var(--em); font-size: .8rem; }
+
+  .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+  .spec { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; transition: border-color .3s, translate .3s; }
+  .spec:hover { border-color: #10b98180; translate: 0 -4px; }
+  .spec img { width: 100%; height: 11rem; object-fit: cover; background: #000; }
+  .spec figcaption { padding: 1rem; }
+  .spec p { color: var(--mut); font-size: .88rem; margin-top: .35rem; }
+
+  /* ---------- fx ---------- */
+  .fx { display: grid; grid-template-columns: minmax(14rem, 20rem) 1fr; gap: 3rem; align-items: center; }
+  .phone { border: 10px solid #111827; border-radius: 2.25rem; overflow: hidden; box-shadow: 0 0 0 1px #10b98166, 0 0 60px #05966933; aspect-ratio: 480/856; background: #000; }
+  .phone video { width: 100%; height: 100%; object-fit: cover; }
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+  .chips li { font-size: .78rem; color: var(--em); border: 1px solid #064e3b; padding: .4rem .9rem; border-radius: 999px; background: #000; }
+  @media (max-width: 720px) { .fx { grid-template-columns: 1fr; } .phone { max-width: 16rem; margin: 0 auto; } }
+
+  /* ---------- hood + footer ---------- */
+  .hood { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; }
+  .hood div { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 1.25rem; }
+  .hood b { display: block; font: 800 2.2rem var(--mono); color: var(--em); text-shadow: 0 0 20px #10b98166; }
+  .hood span { color: var(--mut); font-size: .88rem; }
+  footer { padding-bottom: 7rem; margin-top: 7rem; border-top: 1px solid #1f293780; padding-top: 4rem; }
+  .small-h { font-size: 1.8rem; margin-bottom: .75rem; }
+
+  /* ---------- scroll reveal: pure CSS, zero JS ---------- */
+  @supports (animation-timeline: view()) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+    .meters .bar { animation: grow linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+  }
+  @keyframes rise { from { opacity: 0; translate: 0 40px; } }
+  @keyframes grow { from { width: 0; } }
+
+  :focus-visible { outline: 2px solid var(--em); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  @media (max-width: 560px) {
+    .meters li { grid-template-columns: 1fr 3.5rem; }
+    .meters .track { grid-column: 1 / -1; grid-row: 2; }
+    .dock a { padding: .5rem .6rem; font-size: .62rem; }
+  }
+
+  /* dock hides at the footer */
+.dock { transition: translate .4s cubic-bezier(.2,.8,.2,1), opacity .4s; }
+.dock.hide { translate: -50% 160%; opacity: 0; pointer-events: none; }
+
+/* page-wide cursor glow */
+.cursor-glow {
+  position: fixed; left: -250px; top: -250px; width: 500px; height: 500px;
+  border-radius: 50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle, #10b9811f, transparent 65%);
+  opacity: 0; transition: opacity .4s; will-change: transform;
+}
+.cursor-glow.on { opacity: 1; }
+main, footer, .hero-inner { position: relative; z-index: 1; }
+
+/* click ripple */
+.ripple {
+  position: fixed; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border: 2px solid var(--em); border-radius: 50%;
+  pointer-events: none; z-index: 999;
+  box-shadow: 0 0 12px #10b98199;
+  animation: ripple .6s cubic-bezier(.2,.8,.2,1) forwards;
+}
+@keyframes ripple { to { transform: scale(6); opacity: 0; } }
+
+/* hero background video: darkened + bottom fade */
+.hero-vid {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: .18; filter: saturate(1.1);
+  transition: opacity 1.5s;
+}
+.hero-vid.on { opacity: .32; }
+.hero-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to bottom, #03071266 0%, #030712b3 60%, var(--bg) 100%),
+    radial-gradient(ellipse at 30% 50%, transparent 30%, #030712aa 100%);
+}
+
+/* infographic */
+.poster { display: block; border-radius: 1rem; overflow: hidden; border: 1px solid #10b98166; box-shadow: 0 0 50px #05966926; transition: translate .3s, box-shadow .3s; }
+.poster:hover { translate: 0 -6px; box-shadow: 0 0 60px #10b98140; }
+.tips { list-style: none; counter-reset: t; display: grid; gap: .75rem; margin: 1.5rem 0 1rem; }
+.tips li { counter-increment: t; display: grid; grid-template-columns: 2.5rem 1fr; background: var(--card); border: 1px solid var(--line); border-radius: .75rem; padding: .9rem 1rem; transition: border-color .3s; }
+.tips li:hover { border-color: #10b98180; }
+.tips li::before { content: "0" counter(t); grid-row: span 2; font: 700 1.2rem var(--mono); color: var(--em); }
+.tips span { color: var(--mut); font-size: .9rem; }
+
+
+/* mini players inside spectrogram cards */
+.mini-player { background: none; border: 0; padding: 0; margin-top: .9rem; gap: .75rem; box-shadow: none !important; }
+.mini-player .vbtn { width: 40px; height: 40px; }
+.mini-player .wave { flex: 1; height: 32px; margin: 0; }
+
+/* stop motion */
+.sm { aspect-ratio: 16/9; border-radius: 1rem; overflow: hidden; border: 1px solid #064e3b80; box-shadow: 0 0 40px #05966926; background: #000; }
+.sm video { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 560px) { .dock { gap: 0; } .dock a { padding: .5rem .45rem; font-size: .58rem; letter-spacing: .05em; } }
+</style>
